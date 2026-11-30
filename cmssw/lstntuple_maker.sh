@@ -37,7 +37,7 @@ set -euo pipefail
 
 TRACKINGNTUPLE=$(realpath "${1}")
 
-LST_FLAGS=(--md --ls --t3 --t3dnn --t4 --t5 -v 1) # --allsim
+LST_FLAGS=(--allsim --md --ls --t3 --t3dnn --t4 --t5 -v 1) # --allsim
 
 BASENAME=$(basename "${TRACKINGNTUPLE}" .root)
 NAME=LSTNtuple_${BASENAME#trackingntuple_}

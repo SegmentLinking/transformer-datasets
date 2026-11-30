@@ -48,7 +48,7 @@ The CPU build of torch is enough. Graph building doesn't use a GPU.
 Run from the directory where the outputs should go. For example:
 
 ```bash
-# voms-proxy-init -voms cms, if necessary
+# voms-proxy-init -voms cms -hours 96, if necessary
 cd samples/qcd/
 for F in $(cat relval.txt); do ../../cmssw/trackingntuple_maker.sh $F; done
 ```
@@ -80,7 +80,7 @@ transformer-oc depends on the column order of `x`: if you add, remove or reorder
 An alternative to the T3 graphs, with one node per outer-tracker MD instead of per T3:
 
 ```bash
-python -m transformer_datasets.md_processing --input LSTNtuple_*.root --output md_events/ --seed 42
+venv/bin/python -m transformer_datasets.md_processing --input LSTNtuple_*.root --output md_events/ --seed 42
 ```
 
 Each `event_<N>.pt` is a plain dict of tensors (no PyG), loadable with `torch.load(path, weights_only=True)`. See the module docstring for the keys.
@@ -89,4 +89,17 @@ Each `event_<N>.pt` is a plain dict of tensors (no PyG), loadable with `torch.lo
 
 ```bash
 pytest
+```
+
+## Shortcuts
+
+Here's a sequence of commands to process from tracking ntuples to LSTNtuples to torch datasets.
+
+```bash
+cd samples/qcd/
+  ../../cmssw/lstntuple_parallel.sh && \
+  mkdir lstntuple_allsim && \
+  mv LSTNtuple_*root lstntuple_allsim/ && \
+  ../../venv/bin/python -m transformer_datasets.md_processing --input lstntuple_allsim/LSTNtuple_*.root --output pt/ --seed 42 && \\
+  echo "Done"
 ```
