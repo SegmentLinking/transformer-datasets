@@ -104,9 +104,9 @@ cd samples/qcd/
   echo "Done"
 ```
 
-## Finding relval (release validation) datasets
+## RelVal datasets
 
-Here are a few commands for browsing relval datasets.
+Here are a few commands for browsing RelVal (release validation) datasets.
 
 List all RelVal datasets:
 
