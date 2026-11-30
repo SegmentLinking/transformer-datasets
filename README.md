@@ -103,3 +103,31 @@ cd samples/qcd/
   ../../venv/bin/python -m transformer_datasets.md_processing --input lstntuple_allsim/LSTNtuple_*.root --output pt/ --seed 42 && \\
   echo "Done"
 ```
+
+## Finding relval (release validation) datasets
+
+Here are a few commands for browsing relval datasets.
+
+List all RelVal datasets:
+
+```basg
+dasgoclient -query="dataset dataset=/RelVal*/CMSSW_20_*/*"
+```
+
+List a particular RelVal, namely `RelValDoubleMuFlatPt1To100`:
+
+```bash
+dasgoclient -query="dataset dataset=/RelValDoubleMuFlatPt1To100/CMSSW_20_*/*"
+```
+
+Get information about a particular RelVal dataset, such as size in bytes, number of files, and number of events:
+
+```bash
+dasgoclient -query="summary dataset=/RelValDoubleMuFlatPt1To100/CMSSW_20_1_0_pre1-PU_150X_mcRun4_realistic_v1_RV302_Run4D121_PU200-v1/GEN-SIM-DIGI-RAW"
+```
+
+List local file names (LFN) about a particular RelVal dataset for xrootd access:
+
+```bash
+dasgoclient -query="file dataset=/RelValDoubleMuFlatPt1To100/CMSSW_20_1_0_pre1-PU_150X_mcRun4_realistic_v1_RV302_Run4D121_PU200-v1/GEN-SIM-DIGI-RAW"
+```
