@@ -42,7 +42,7 @@ LST_FLAGS=(--allsim --md --ls --t3 --t3dnn --t4 --t5 -v 1) # --allsim
 BASENAME=$(basename "${TRACKINGNTUPLE}" .root)
 NAME=LSTNtuple_${BASENAME#trackingntuple_}
 LSTNTUPLE=${NAME}.root
-PARTIAL=${NAME}.partial.root
+PARTIAL=${NAME}.root.partial
 LOG=${NAME}.txt
 
 if [[ -f "${LSTNTUPLE}" ]]; then
