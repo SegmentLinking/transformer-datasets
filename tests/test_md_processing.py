@@ -93,7 +93,7 @@ def test_md_features_values():
     inner = np.array([[0.0, 30.0, 2.0]])
     outer = np.array([[0.0, 31.0, 2.5]])
     x = md_features(inner=inner, outer=outer, layer=np.array([4]))
-    assert np.allclose(x, [[4, 30.0, 0.0, 1.0, 2.0, 1.0, 0.0, 0.5]])
+    assert np.allclose(x, [[4, 30.0, np.pi / 2, 2.0, 1.0, 0.0, 0.5]])
 
 
 def test_md_features_dphi_wraps_across_pi():
@@ -101,7 +101,7 @@ def test_md_features_dphi_wraps_across_pi():
     inner = np.array([[-30.0, 0.01, 0.0]])
     outer = np.array([[-31.0, -0.01, 0.0]])
     x = md_features(inner=inner, outer=outer, layer=np.array([4]))
-    dphi = x[0, 6]
+    dphi = x[0, 5]
     assert 0 < dphi < 0.01
 
 

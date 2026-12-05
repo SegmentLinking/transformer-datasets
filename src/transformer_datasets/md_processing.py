@@ -4,7 +4,7 @@ Build one MD-level dataset file per event from an LSTNtuple.
 Each output file is a plain dict of tensors, saved with torch.save and readable with
 torch.load(path, weights_only=True):
 
-    md_features:      float32 (n_md, 10): [layer, rt, cosphi, sinphi, z, drt, dphi, dz, eta, qoverpt]
+    md_features:      float32 (n_md, 10): [layer, rt, phi, z, drt, dphi, dz, eta, qoverpt, anchorIsInner]
     md_simIdx:        int64   (n_md,):   md_simIdx, UNMATCHED for fake MDs
     md_simFeatures:   float32 (n_md, 10): ALL_SIM_VARS of the matched sim track, UNMATCHED for fake MDs
     md_hitIdx:        int64   (n_md, 2):  LST hit index of the [inner, outer] hit, as in t5_hitIndices
@@ -280,9 +280,12 @@ def process_event(
         dphichange=md["md_dphichange"][keep],
         anchor=anchor,
     )
-    md_feats = np.concatenate([md_feats, extra_features], axis=1)
-
     anchor_inner = anchor_is_inner(anchor=anchor, other=other, layer=layer)
+    md_feats = np.concatenate(
+        [md_feats, extra_features, anchor_inner[:, None]],
+        axis=1,
+    )
+
     md_hitIdx = np.where(
         anchor_inner[:, None],
         np.stack([anchor_hit, other_hit], axis=1),
@@ -371,9 +374,9 @@ def md_features(
     layer: np.ndarray,
 ) -> np.ndarray:
     """
-    Per-MD features [layer, rt, cosphi, sinphi, z, drt, dphi, dz], shape (n_md, 8).
+    Per-MD features [layer, rt, phi, z, drt, dphi, dz], shape (n_md, 7).
 
-    dphi is wrapped into [-pi, pi).
+    phi is the inner hit's phi, in [-pi, pi]. dphi is wrapped into [-pi, pi).
     """
     inner_rt = np.hypot(inner[:, 0], inner[:, 1])
     outer_rt = np.hypot(outer[:, 0], outer[:, 1])
@@ -384,8 +387,7 @@ def md_features(
         [
             layer,
             inner_rt,
-            np.cos(inner_phi),
-            np.sin(inner_phi),
+            inner_phi,
             inner[:, 2],
             outer_rt - inner_rt,
             dphi,
