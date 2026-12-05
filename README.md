@@ -110,7 +110,7 @@ Here are a few commands for browsing RelVal (release validation) datasets.
 
 List all RelVal datasets:
 
-```basg
+```bash
 dasgoclient -query="dataset dataset=/RelVal*/CMSSW_20_*/*"
 ```
 
