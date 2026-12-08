@@ -12,9 +12,10 @@
 
 set -eo pipefail
 
-LST=lst_cpu
+# LST=lst_cpu
+LST=lst_cuda
 START_DIR=${PWD}
-CMSSW_SRC=/ceph/users/atuna/CMSSW_20_1_0_pre5/src
+CMSSW_SRC=/ceph/users/atuna/CMSSW_20_1_0_pre6/src
 
 if ! command -v "${LST}" > /dev/null; then
     echo "[env ] ${LST} not found, setting up from ${CMSSW_SRC}"
