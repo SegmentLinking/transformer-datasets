@@ -31,9 +31,9 @@ LSTDIR = "/ceph/users/atuna/work/cms_tracking_ml/transformer-datasets/samples/tt
 LSTNTUPLES = [
     f"{LSTDIR}/LSTNtuple_101b722e-bc54-4136-b7c4-1204e1373674.root",
     f"{LSTDIR}/LSTNtuple_16926f45-3156-4fda-8459-5d95ecfea0f0.root",
-    # f"{LSTDIR}/LSTNtuple_21823291-21b2-4ad1-894b-ccc946496792.root",
-    # f"{LSTDIR}/LSTNtuple_239241ef-8757-4888-ae0a-9e445f525254.root",
-    # f"{LSTDIR}/LSTNtuple_2f48fd37-d674-47e4-9d64-6db1c0b149c9.root",
+    f"{LSTDIR}/LSTNtuple_21823291-21b2-4ad1-894b-ccc946496792.root",
+    f"{LSTDIR}/LSTNtuple_239241ef-8757-4888-ae0a-9e445f525254.root",
+    f"{LSTDIR}/LSTNtuple_2f48fd37-d674-47e4-9d64-6db1c0b149c9.root",
 ]
 PDFNAME = "md_pt_vs_sim_pt.pdf"
 COLUMNS = [
@@ -45,7 +45,7 @@ COLUMNS = [
 ]
 CMIN = 0.5
 CMAP = "rainbow"
-PT_BINS = np.linspace(-10, 10, 201)
+PT_BINS = np.linspace(-5, 5, 101)
 
 
 def main():
