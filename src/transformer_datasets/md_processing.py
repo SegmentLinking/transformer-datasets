@@ -4,7 +4,7 @@ Build one MD-level dataset file per event from an LSTNtuple.
 Each output file is a plain dict of tensors, saved with torch.save and readable with
 torch.load(path, weights_only=True):
 
-    md_features:      float32 (n_md, 10): [layer, rt, phi, z, drt, dphi, dz, eta, qoverpt, anchorIsInner]
+    md_features:      float32 (n_md, 11): [layer, isPS, rt, phi, z, drt, dphi, dz, eta, qoverpt, anchorIsInner]
     md_simIdx:        int64   (n_md,):   md_simIdx, UNMATCHED for fake MDs
     md_simFeatures:   float32 (n_md, 10): ALL_SIM_VARS of the matched sim track, UNMATCHED for fake MDs
     md_hitIdx:        int64   (n_md, 2):  LST hit index of the [inner, outer] hit, as in t5_hitIndices
@@ -48,14 +48,12 @@ MD_COLUMNS = (
     MD_ANCHOR
     + MD_OTHER
     + ["md_layer", "md_isPLS", "md_simIdx", "md_anchor_hitIdx", "md_other_hitIdx"]
-    + ["md_eta", "md_dphichange"]
+    + ["md_eta", "md_pt", "md_type"]
 )
 MD_HIT_SIMS = ["md_anchor_simIdxs", "md_other_simIdxs"]
 ALL_SIM_VARS = SIM_VARS + ["sim_event", "sim_bunchCrossing"]
 COLUMNS = MD_COLUMNS + MD_HIT_SIMS + ALL_SIM_VARS
 
-# Curvature constant (speed of light * B / 2)
-K2RINV_1GEV = 2.99792458e-3 * 3.8 / 2
 DATASETS = ["train", "val", "test"]
 BARREL_LAYERS = range(1, 7)
 ENDCAP_LAYERS = range(7, 12)
@@ -272,13 +270,13 @@ def process_event(
     md_simIdx = md["md_simIdx"][keep]
     anchor_hit = md["md_anchor_hitIdx"][keep]
     other_hit = md["md_other_hitIdx"][keep]
+    isPS = md["md_type"][keep]  # 1 if PS, 0 if 2S
 
     inner, outer = order_hits(anchor=anchor, other=other, layer=layer)
-    md_feats = md_features(inner=inner, outer=outer, layer=layer)
+    md_feats = md_features(inner=inner, outer=outer, layer=layer, isPS=isPS)
     extra_features = md_extra_features(
         eta=md["md_eta"][keep],
-        dphichange=md["md_dphichange"][keep],
-        anchor=anchor,
+        pt=md["md_pt"][keep],
     )
     anchor_inner = anchor_is_inner(anchor=anchor, other=other, layer=layer)
     md_feats = np.concatenate(
@@ -372,9 +370,10 @@ def md_features(
     inner: np.ndarray,
     outer: np.ndarray,
     layer: np.ndarray,
+    isPS: np.ndarray,
 ) -> np.ndarray:
     """
-    Per-MD features [layer, rt, phi, z, drt, dphi, dz], shape (n_md, 7).
+    Per-MD features [layer, isPS, rt, phi, z, drt, dphi, dz], shape (n_md, 8).
 
     phi is the inner hit's phi, in [-pi, pi]. dphi is wrapped into [-pi, pi).
     """
@@ -386,6 +385,7 @@ def md_features(
     return np.stack(
         [
             layer,
+            isPS,
             inner_rt,
             inner_phi,
             inner[:, 2],
@@ -399,18 +399,14 @@ def md_features(
 
 def md_extra_features(
     eta: np.ndarray,
-    dphichange: np.ndarray,
-    anchor: np.ndarray,
+    pt: np.ndarray,
 ) -> np.ndarray:
     """
     Extra MD features: [eta, qoverpt], shape (n_md, 2).
 
-    Input: md_eta and md_dphichange of shape (n_md,), and anchor of shape (n_md, 3) with columns x, y, z.
-    qoverpt = -sin(dphichange) / (K2RINV_1GEV * anchor rt), in GeV^-1. The minus sign matches sim q: LST's
-    dphichange has the opposite sign convention.
+    NB: md_pt has the opposite sign of sim_q.
     """
-    anchor_rt = np.hypot(anchor[:, 0], anchor[:, 1])
-    qoverpt = -np.sin(dphichange) / (K2RINV_1GEV * anchor_rt)
+    qoverpt = -1.0 / pt
     return np.stack([eta, qoverpt], axis=1)
 
 
