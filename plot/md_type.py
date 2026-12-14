@@ -11,30 +11,11 @@ import uproot
 import awkward as ak
 import numpy as np
 
+import style
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib import rcParams
-rcParams.update(
-    {
-        "font.size": 16,
-        "figure.figsize": (8, 8),
-        "xtick.direction": "in",
-        "ytick.direction": "in",
-        "xtick.top": True,
-        "ytick.right": True,
-        "xtick.minor.visible": True,
-        "ytick.minor.visible": True,
-        "axes.grid": True,
-        "axes.grid.which": "both",
-        "grid.linewidth": 0.5,
-        "grid.alpha": 0.1,
-        "grid.color": "gray",
-        "figure.subplot.left": 0.13,
-        "figure.subplot.bottom": 0.09,
-        "figure.subplot.right": 0.95,
-        "figure.subplot.top": 0.95,
-    }
-)
+rcParams.update(style.rcParams)
 
 LSTDIR = "/ceph/users/atuna/work/cms_tracking_ml/transformer-datasets/samples/ttbar/nominal_pre6"
 LSTNTUPLES = [
