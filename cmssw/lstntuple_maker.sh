@@ -12,8 +12,8 @@
 
 set -eo pipefail
 
-# LST=lst_cpu
-LST=lst_cuda
+LST=lst_cpu
+# LST=lst_cuda
 START_DIR=${PWD}
 CMSSW_SRC=/ceph/users/atuna/CMSSW_20_1_0_pre6/src
 
