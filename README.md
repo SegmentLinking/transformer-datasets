@@ -48,7 +48,7 @@ The CPU build of torch is enough. Graph building doesn't use a GPU.
 Run from the directory where the outputs should go. For example:
 
 ```bash
-# voms-proxy-init -voms cms, if necessary
+# voms-proxy-init -voms cms -hours 96, if necessary
 cd samples/qcd/
 for F in $(cat relval.txt); do ../../cmssw/trackingntuple_maker.sh $F; done
 ```
@@ -66,7 +66,7 @@ cd samples/qcd/
 
 ```bash
 cd samples/qcd/
-python -m transformer_datasets.t3_processing --input LSTNtuple_*.root --output graphs/ --seed 42 -n 16
+python -m transformer_datasets.t3_processing --input LSTNtuple_*.root --output graphs/ --seed 42
 ```
 
 Run with `--help` for all options (`--n_events`, `--split`, `--nofakes`, `--overwrite`, ...).
@@ -75,8 +75,59 @@ Each `graph_<N>.pt` is a `torch_geometric.data.Data`.
 
 transformer-oc depends on the column order of `x`: if you add, remove or reorder features, update the normalization and the η/φ column indices there too.
 
+### 3b. MD datasets (experimental)
+
+An alternative to the T3 graphs, with one node per outer-tracker MD instead of per T3:
+
+```bash
+venv/bin/python -m transformer_datasets.md_processing --input LSTNtuple_*.root --output md_events/ --seed 42
+```
+
+Each `event_<N>.pt` is a plain dict of tensors (no PyG), loadable with `torch.load(path, weights_only=True)`. See the module docstring for the keys.
+
 ## Tests
 
 ```bash
 pytest
+```
+
+## Shortcuts
+
+Here's a sequence of commands to process from tracking ntuples to LSTNtuples to torch datasets.
+
+```bash
+cd samples/qcd/
+  ../../cmssw/lstntuple_parallel.sh && \
+  mkdir lstntuple_allsim && \
+  mv LSTNtuple_*root lstntuple_allsim/ && \
+  ../../venv/bin/python -m transformer_datasets.md_processing --input lstntuple_allsim/LSTNtuple_*.root --output pt/ --seed 42 && \\
+  echo "Done"
+```
+
+## RelVal datasets
+
+Here are a few commands for browsing RelVal (release validation) datasets.
+
+List all RelVal datasets:
+
+```bash
+dasgoclient -query="dataset dataset=/RelVal*/CMSSW_20_*/*"
+```
+
+List a particular RelVal, namely `RelValDoubleMuFlatPt1To100`:
+
+```bash
+dasgoclient -query="dataset dataset=/RelValDoubleMuFlatPt1To100/CMSSW_20_*/*"
+```
+
+Get information about a particular RelVal dataset, such as size in bytes, number of files, and number of events:
+
+```bash
+dasgoclient -query="summary dataset=/RelValDoubleMuFlatPt1To100/CMSSW_20_1_0_pre1-PU_150X_mcRun4_realistic_v1_RV302_Run4D121_PU200-v1/GEN-SIM-DIGI-RAW"
+```
+
+List local file names (LFN) about a particular RelVal dataset for xrootd access:
+
+```bash
+dasgoclient -query="file dataset=/RelValDoubleMuFlatPt1To100/CMSSW_20_1_0_pre1-PU_150X_mcRun4_realistic_v1_RV302_Run4D121_PU200-v1/GEN-SIM-DIGI-RAW"
 ```
